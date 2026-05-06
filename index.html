@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26폴리텍충주 AI드론 시간표</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #0F172A; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    background: #0F172A;
+    color: #2D3748;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    overscroll-behavior: none;
+  }
+  .app-shell {
+    width: min(100%, 480px);
+    min-height: 100vh;
+    background: #F0F4F8;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 18px 45px rgba(15, 23, 42, 0.38);
+  }
+  @media (max-width: 520px) {
+    .app-shell {
+      width: 100%;
+      box-shadow: none;
+    }
+  }
+  .header {
+    background: linear-gradient(135deg, #1A365D 0%, #2B6CB0 100%);
+    color: white;
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; opacity: 0.8; margin-top: 3px; }
+
+  .date-section {
+    background: white; padding: 14px 16px;
+    margin: 12px 12px 0; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .date-section label { font-size: 13px; font-weight: 600; color: #4A5568; white-space: nowrap; }
+  .date-section input[type="date"] {
+    flex: 1; border: 1.5px solid #CBD5E0; border-radius: 8px;
+    padding: 8px 10px; font-size: 14px; color: #2D3748;
+    outline: none; transition: border-color 0.2s;
+  }
+  .date-section input[type="date"]:focus { border-color: #2B6CB0; }
+  .today-btn {
+    background: #2B6CB0; color: white; border: none;
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: background 0.2s;
+  }
+  .today-btn:hover { background: #1A365D; }
+
+  .week-nav {
+    background: white; margin: 8px 12px 0; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .week-nav-btn {
+    background: #EBF4FF; border: none; border-radius: 8px;
+    padding: 7px 14px; font-size: 18px; cursor: pointer;
+    color: #2B6CB0; font-weight: 700; transition: background 0.2s;
+  }
+  .week-nav-btn:hover { background: #BEE3F8; }
+  .week-label { font-size: 14px; font-weight: 700; color: #2D3748; text-align: center; flex: 1; }
+  .week-label span { display: block; font-size: 11px; font-weight: 400; color: #718096; margin-top: 2px; }
+
+  .tabs {
+    display: flex; margin: 12px 12px 0; background: white;
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .tab-btn {
+    flex: 1; padding: 12px; background: none; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    color: #718096; transition: all 0.2s;
+  }
+  .tab-btn.active { background: #2B6CB0; color: white; }
+
+  .content { padding: 12px; }
+
+  /* 일간 뷰 */
+  .day-view-header {
+    background: white; border-radius: 12px 12px 0 0;
+    padding: 12px 16px 10px; border-bottom: 2px solid #EBF4FF;
+  }
+  .day-view-header h2 { font-size: 15px; font-weight: 700; color: #2D3748; }
+  .day-badge {
+    display: inline-block; margin-left: 8px; font-size: 11px;
+    padding: 2px 8px; border-radius: 20px; font-weight: 600;
+  }
+  .day-view-body {
+    background: white; border-radius: 0 0 12px 12px;
+    overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .period-row {
+    display: flex; align-items: stretch;
+    border-bottom: 1px solid #F7FAFC; min-height: 60px;
+  }
+  .period-row:last-child { border-bottom: none; }
+  .period-row.current-period { background: #FFFBEB; }
+  .period-num {
+    width: 52px; min-width: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #F7FAFC; border-right: 1px solid #EDF2F7; padding: 8px 4px;
+  }
+  .period-num .num { font-size: 16px; font-weight: 700; color: #4A5568; }
+  .period-num .time { font-size: 10px; color: #A0AEC0; margin-top: 2px; text-align: center; line-height: 1.3; }
+  .period-num.current-num .num { color: #D69E2E; }
+  .period-info { flex: 1; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .subject-tag {
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+    font-size: 13px; font-weight: 700; color: white; margin-bottom: 4px;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .period-detail { font-size: 11px; color: #718096; line-height: 1.5; }
+  .period-detail .professor { font-weight: 600; color: #4A5568; }
+  .empty-period { color: #CBD5E0; font-size: 13px; font-style: italic; }
+  .no-class-day { text-align: center; padding: 40px 20px; color: #A0AEC0; font-size: 14px; }
+  .no-class-day .icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* 주간 뷰 */
+  .week-view { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .week-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .week-table th {
+    background: #2B6CB0; color: white; padding: 8px 4px;
+    text-align: center; font-weight: 700; font-size: 11px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+  .week-table th:first-child { background: #1A365D; width: 36px; }
+  .week-table th.today-col { background: #276749 !important; }
+  .week-table th .day-name { display: block; font-size: 13px; }
+  .week-table th .day-date { display: block; font-size: 10px; opacity: 0.85; margin-top: 1px; }
+  .week-table th.sun { background: #C53030; }
+  .week-table th.sat { background: #2C5282; }
+  .week-table td { border: 1px solid #EDF2F7; padding: 3px; vertical-align: top; min-width: 0; }
+  .week-table td:first-child {
+    background: #F7FAFC; text-align: center; font-size: 11px;
+    font-weight: 700; color: #718096; padding: 0; vertical-align: middle;
+  }
+  .week-table tr.current-row td:first-child { color: #D69E2E; font-weight: 800; }
+  .week-table tr.current-row td { background: #FFFBEB; }
+  .cell-subject {
+    display: block; border-radius: 4px; padding: 3px 4px;
+    color: white; font-weight: 700; font-size: 10px;
+    line-height: 1.3; text-align: center; overflow: hidden;
+  }
+  .cell-cont {
+    display: block; border-radius: 4px; padding: 2px;
+    font-size: 10px; text-align: center; opacity: 0.5;
+  }
+  .cell-prof {
+    display: block; font-size: 9px; color: #718096;
+    text-align: center; margin-top: 1px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* 범례 */
+  .legend {
+    margin-top: 12px; background: white; border-radius: 12px;
+    padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .legend h3 {
+    font-size: 12px; font-weight: 700; color: #718096; margin-bottom: 10px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #4A5568; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  @media (max-width: 400px) {
+    .week-table th .day-name { font-size: 11px; }
+    .week-table th .day-date { font-size: 9px; }
+    .cell-subject { font-size: 9px; padding: 2px; }
+    .cell-prof { font-size: 8px; }
+  }
+
+  /* 식단표 */
+  .meal-section {
+    margin-top: 12px; background: white; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden;
+  }
+  .meal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px 10px; border-bottom: 2px solid #F0FFF4;
+    background: linear-gradient(135deg, #F0FFF4 0%, #E6FFFA 100%);
+  }
+  .meal-header h2 { font-size: 15px; font-weight: 700; color: #2D3748; }
+  .meal-source-link {
+    font-size: 11px; color: #2B6CB0; text-decoration: none;
+    background: #EBF4FF; padding: 4px 10px; border-radius: 20px;
+    font-weight: 600; white-space: nowrap; transition: background 0.2s;
+  }
+  .meal-source-link:hover { background: #BEE3F8; }
+  .meal-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+  }
+  .meal-card {
+    padding: 14px 12px; border-right: 1px solid #F0F4F8; position: relative;
+  }
+  .meal-card:last-child { border-right: none; }
+  .meal-card.highlight { background: #FFFBEB; }
+  .meal-card.highlight::after {
+    content: '지금'; position: absolute; top: 8px; right: 8px;
+    background: #F6E05E; color: #744210; font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 10px;
+  }
+  .meal-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+  .meal-name { font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 2px; }
+  .meal-time { font-size: 10px; color: #A0AEC0; margin-bottom: 8px; }
+  .meal-items { font-size: 11px; color: #4A5568; line-height: 1.7; }
+  .meal-no-data {
+    padding: 24px 16px; text-align: center; color: #A0AEC0;
+  }
+  .meal-no-data p { font-size: 13px; margin-bottom: 8px; }
+  @media (max-width: 400px) {
+    .meal-grid { grid-template-columns: 1fr; }
+    .meal-card { border-right: none; border-bottom: 1px solid #F0F4F8; }
+    .meal-card:last-child { border-bottom: none; }
+  }
+
+  /* ── 날씨 섹션 ── */
+  .weather-section { margin-top: 12px; border-radius: 12px; overflow: hidden; }
+
+  .weather-card {
+    padding: 16px 16px 14px;
+    color: white;
+    position: relative;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .weather-card.clear  { background: linear-gradient(135deg, #1565C0 0%, #42A5F5 100%); }
+  .weather-card.cloudy { background: linear-gradient(135deg, #455A64 0%, #90A4AE 100%); }
+  .weather-card.rainy  { background: linear-gradient(135deg, #37474F 0%, #78909C 100%); }
+  .weather-card.snowy  { background: linear-gradient(135deg, #546E7A 0%, #B0BEC5 100%); color: #ECEFF1; }
+  .weather-card.foggy  { background: linear-gradient(135deg, #607D8B 0%, #B0BEC5 100%); }
+  .weather-card.stormy { background: linear-gradient(135deg, #1A237E 0%, #4527A0 100%); }
+  .weather-card.drizzle{ background: linear-gradient(135deg, #455A64 0%, #80DEEA 100%); }
+
+  .weather-location {
+    font-size: 11px; font-weight: 600; opacity: 0.85;
+    margin-bottom: 10px; letter-spacing: 0.3px;
+  }
+  .weather-main {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px;
+  }
+  .weather-emoji { font-size: 52px; line-height: 1; flex-shrink: 0; }
+  .weather-info { flex: 1; }
+  .weather-temp {
+    font-size: 40px; font-weight: 800; line-height: 1;
+    letter-spacing: -2px;
+  }
+  .weather-temp-range {
+    font-size: 13px; opacity: 0.85; margin-top: 3px;
+  }
+  .weather-desc {
+    font-size: 15px; font-weight: 700; margin-top: 5px;
+  }
+  .weather-precip {
+    font-size: 12px; opacity: 0.8; margin-top: 3px;
+  }
+  .weather-divider {
+    border: none; border-top: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 12px;
+  }
+  .weather-hourly {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  }
+  .weather-hour {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; padding: 6px 4px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+  .weather-hour:last-child { border-right: none; }
+  .weather-hour-label { font-size: 11px; opacity: 0.8; font-weight: 700; }
+  .weather-hour-emoji { font-size: 22px; }
+  .weather-hour-temp  { font-size: 14px; font-weight: 700; }
+  .weather-hour-precip { font-size: 10px; opacity: 0.75; }
+
+  .weather-loading {
+    padding: 22px 16px; text-align: center;
+    background: white; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .weather-loading p { font-size: 13px; color: #718096; }
+  .weather-spinner {
+    display: inline-block; width: 18px; height: 18px;
+    border: 3px solid #CBD5E0; border-top-color: #2B6CB0;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .weather-error {
+    padding: 18px 16px; background: #FFF5F5; border-radius: 12px;
+    text-align: center; border: 1px solid #FED7D7;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .weather-error p { font-size: 13px; color: #C53030; margin-bottom: 10px; }
+  .weather-retry-btn {
+    background: #E53E3E; color: white; border: none;
+    border-radius: 8px; padding: 7px 18px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .weather-retry-btn:hover { background: #C53030; }
+
+  /* 주간 뷰 날씨 (헤더 안) */
+  .week-weather {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2px 0 1px; line-height: 1.2;
+  }
+  .week-weather-emoji { font-size: 12px; }
+  .week-weather-temp  { font-size: 9px; opacity: 0.9; white-space: nowrap; margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<div class="header">
+  <h1>26폴리텍충주 AI드론 시간표</h1>
+  <p>한국폴리텍IV대학 충주캠퍼스 · 2026년 1학기</p>
+</div>
+
+<div class="date-section">
+  <label>날짜</label>
+  <input type="date" id="datePicker" />
+  <button class="today-btn" onclick="goToday()">오늘</button>
+</div>
+
+<div class="week-nav">
+  <button class="week-nav-btn" onclick="changeWeek(-1)">&#8249;</button>
+  <div class="week-label">
+    <span id="weekNumLabel"></span>
+    <span id="weekRangeLabel"></span>
+  </div>
+  <button class="week-nav-btn" onclick="changeWeek(1)">&#8250;</button>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabDay" onclick="switchTab('day')">일간 시간표</button>
+  <button class="tab-btn" id="tabWeek" onclick="switchTab('week')">주간 시간표</button>
+</div>
+
+<div class="content">
+  <div id="viewWeather"></div>
+  <div id="viewDay"></div>
+  <div id="viewMeal"></div>
+  <div id="viewWeek" style="display:none;"></div>
+  <div class="legend">
+    <h3>과목 범례</h3>
+    <div class="legend-grid" id="legendGrid"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const PERIOD_TIMES = [
+  { start:'09:00', end:'09:50' },
+  { start:'10:00', end:'10:50' },
+  { start:'11:00', end:'11:50' },
+  { start:'12:00', end:'12:50' },
+  { start:'13:50', end:'14:40' },
+  { start:'14:50', end:'15:40' },
+  { start:'15:50', end:'16:40' },
+  { start:'16:50', end:'17:40' },
+];
+
+const COLORS = {
+  '전자회로실습':         '#4A90D9',
+  '드론제작정비실습':     '#27AE60',
+  '드론운용실습':         '#F39C12',
+  '드론콘텐츠실습':       '#8E44AD',
+  '3D프린팅실습':         '#E74C3C',
+  '건강과능력개발':       '#1ABC9C',
+  '직업과사회':           '#34495E',
+  '전기산업안전':         '#D35400',
+  '드론공간정보':         '#2980B9',
+  '참人폴리텍생활과비전': '#7F8C8D',
+  '드론공학':             '#16A085',
+  '전기전자이론':         '#C0392B',
+};
+
+const DEFAULT_ROOM = '공학관 공간정보구축실';
+const DAY_KO = ['일','월','화','수','목','금','토'];
+
+const SEMESTER_START = new Date(2026, 2, 1);
+const SEMESTER_END   = new Date(2026, 6, 18);
+
+const SCHEDULE = {
+  // Week 1
+  '2026-03-03': [
+    { p:[1,6], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[7,8], s:'전자회로실습', t:'김동춘', r:null },
+  ],
+  '2026-03-05': [
+    { p:[1,6], s:'드론제작정비실습', t:'김동춘', r:null },
+    { p:[7,8], s:'전자회로실습', t:'김동춘', r:null },
+  ],
+  '2026-03-06': [
+    { p:[1,6], s:'드론운용실습', t:'김학주', r:null },
+    { p:[7,8], s:'드론제작정비실습', t:'김동춘', r:null },
+  ],
+  // Week 2
+  '2026-03-09': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-03-10': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-03-11': [
+    { p:[1,6], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[7,8], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-03-12': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-03-13': [{ p:[1,6], s:'드론운용실습', t:'김학주', r:null }],
+  // Week 3
+  '2026-03-16': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-03-17': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-03-18': [{ p:[1,6], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-03-19': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-03-20': [{ p:[1,6], s:'전기산업안전', t:'권순택', r:null }],
+  // Week 4
+  '2026-03-23': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-03-24': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-03-25': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-03-26': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-03-27': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 5
+  '2026-03-30': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-03-31': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-04-01': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-04-02': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-04-03': [{ p:[1,6], s:'전기산업안전', t:'권순택', r:null }],
+  // Week 6
+  '2026-04-06': [{ p:[1,8], s:'참人폴리텍생활과비전', t:'김동춘', r:'강의실' }],
+  '2026-04-07': [{ p:[1,8], s:'참人폴리텍생활과비전', t:'김동춘', r:'강의실' }],
+  '2026-04-08': [
+    { p:[1,4], s:'참人폴리텍생활과비전', t:'김동춘', r:'강의실' },
+    { p:[5,6], s:'드론운용실습', t:'김학주', r:null },
+    { p:[7,8], s:'참人폴리텍생활과비전', t:'김동춘', r:'강의실' },
+  ],
+  '2026-04-09': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-04-10': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 7
+  '2026-04-13': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-04-14': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-04-15': [
+    { p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-04-16': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-04-17': [{ p:[1,6], s:'전기산업안전', t:'권순택', r:null }],
+  // Week 8
+  '2026-04-20': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-04-21': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-04-22': [
+    { p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-04-23': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-04-24': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 9
+  '2026-04-27': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-04-28': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-04-29': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-04-30': [{ p:[1,4], s:'드론제작정비실습', t:'김동춘', r:null }],
+  // Week 10
+  '2026-05-06': [{ p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-05-07': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-05-08': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 11
+  '2026-05-11': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-05-12': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'건강과능력개발', t:'김종민', r:'운동장' },
+    { p:[5,6], s:'직업과사회', t:'정지승', r:'강의실' },
+    { p:[7,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-05-13': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-05-14': [{ p:[1,8], s:'드론공학', t:'류재만', r:'드론제작정비실' }],
+  '2026-05-15': [{ p:[1,6], s:'전기산업안전', t:'권순택', r:null }],
+  // Week 12
+  '2026-05-18': [{ p:[1,8], s:'3D프린팅실습', t:'신문섭', r:null }],
+  '2026-05-19': [
+    { p:[1,4], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[5,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-05-20': [{ p:[1,8], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-05-21': [{ p:[1,8], s:'전기전자이론', t:'류재만', r:'드론제작정비실' }],
+  '2026-05-22': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 13
+  '2026-05-26': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-05-27': [{ p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-05-28': [{ p:[1,8], s:'드론공학', t:'류재만', r:'드론제작정비실' }],
+  '2026-05-29': [{ p:[1,6], s:'전기산업안전', t:'권순택', r:null }],
+  // Week 14
+  '2026-06-01': [
+    { p:[1,4], s:'3D프린팅실습', t:'신문섭', r:null },
+    { p:[5,8], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-06-02': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-06-04': [{ p:[1,8], s:'전기전자이론', t:'류재만', r:'드론제작정비실' }],
+  '2026-06-05': [{ p:[1,6], s:'드론공간정보', t:'권순택', r:null }],
+  // Week 15
+  '2026-06-08': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-06-09': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-06-10': [{ p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  '2026-06-11': [{ p:[1,8], s:'드론공학', t:'류재만', r:'드론제작정비실' }],
+  '2026-06-12': [
+    { p:[1,4], s:'드론공간정보', t:'권순택', r:null },
+    { p:[5,6], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  // Week 16
+  '2026-06-15': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-06-16': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-06-17': [
+    { p:[1,2], s:'드론제작정비실습', t:'김동춘', r:null },
+    { p:[3,6], s:'드론콘텐츠실습', t:'김학주', r:null },
+  ],
+  '2026-06-18': [{ p:[1,8], s:'전기전자이론', t:'류재만', r:'드론제작정비실' }],
+  '2026-06-19': [{ p:[1,6], s:'드론콘텐츠실습', t:'김학주', r:null }],
+  // Week 17
+  '2026-06-22': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-06-23': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-06-24': [
+    { p:[1,2], s:'드론제작정비실습', t:'김동춘', r:null },
+    { p:[3,4], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[5,6], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-06-25': [{ p:[1,8], s:'전기전자이론', t:'류재만', r:'드론제작정비실' }],
+  '2026-06-26': [{ p:[1,6], s:'드론운용실습', t:'김학주', r:null }],
+  // Week 18
+  '2026-06-29': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-06-30': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-07-01': [
+    { p:[1,2], s:'드론제작정비실습', t:'김동춘', r:null },
+    { p:[3,4], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[5,6], s:'드론운용실습', t:'김학주', r:null },
+  ],
+  '2026-07-02': [{ p:[1,8], s:'전기전자이론', t:'류재만', r:'드론제작정비실' }],
+  '2026-07-03': [{ p:[1,6], s:'드론운용실습', t:'김학주', r:null }],
+  // Week 19
+  '2026-07-06': [{ p:[1,8], s:'드론제작정비실습', t:'김동춘', r:null }],
+  '2026-07-07': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-07-08': [
+    { p:[1,2], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[3,4], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[5,6], s:'드론운용실습', t:'김학주', r:null },
+    { p:[7,8], s:'전자회로실습', t:'김동춘', r:null },
+  ],
+  '2026-07-09': [{ p:[1,8], s:'드론공학', t:'류재만', r:'드론제작정비실' }],
+  '2026-07-10': [{ p:[1,6], s:'드론운용실습', t:'김학주', r:null }],
+  // Week 20
+  '2026-07-13': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+  '2026-07-14': [{ p:[1,8], s:'드론운용실습', t:'김학주', r:null }],
+  '2026-07-15': [
+    { p:[1,4], s:'전자회로실습', t:'김동춘', r:null },
+    { p:[5,6], s:'드론콘텐츠실습', t:'김학주', r:null },
+    { p:[7,8], s:'전자회로실습', t:'김동춘', r:null },
+  ],
+  '2026-07-17': [{ p:[1,8], s:'전자회로실습', t:'김동춘', r:null }],
+};
+
+// ─── 식단 데이터 ──────────────────────────────────────────────
+const MEAL_SOURCE_URL = 'https://www.kopo.ac.kr/chungju/content.do?menu=2830';
+const MEAL_CORS_PROXIES = [
+  (url) => `https://thingproxy.freeboard.io/fetch/${encodeURIComponent(url)}`,
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+];
+const MEAL_FETCH_TIMEOUT = 10000;
+
+const MEAL_TIMES = {
+  breakfast: { label: '조식', icon: '🌅', time: '08:00 ~ 08:30', startH:8, startM:0, endH:8, endM:30 },
+  lunch:     { label: '중식', icon: '🌞', time: '12:50 ~ 13:50', startH:12, startM:50, endH:13, endM:50 },
+  dinner:    { label: '석식', icon: '🌙', time: '17:50 ~ 18:20', startH:17, startM:50, endH:18, endM:20 },
+};
+
+const mealCache = {};
+const mealWeekRequestCache = {};
+
+function mealQueryDay(dateStr) {
+  return dateStr.replace(/-/g, '');
+}
+
+function normalizeMealText(text) {
+  const clean = text.replace(/\r/g, ' ').replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return null;
+  return clean.replace(/,\s*/g, ', ');
+}
+
+function parseMealDateString(raw) {
+  if (!raw) return null;
+  const dateMatch = raw.match(/\d{4}[-/.]\d{2}[-/.]\d{2}/);
+  return dateMatch ? dateMatch[0].replace(/[/.]/g, '-') : null;
+}
+
+function parseMealRowsFromDocument(doc) {
+  const rows = doc.querySelectorAll('table.tbl_table.menu tbody tr');
+  const out = {};
+
+  rows.forEach((row) => {
+    const tds = row.querySelectorAll('td');
+    if (tds.length < 4) return;
+    const ds = parseMealDateString(`${tds[0].innerHTML || ''} ${tds[0].textContent || ''}`);
+    if (!ds) return;
+    out[ds] = {
+      breakfast: normalizeMealText(tds[1].textContent || ''),
+      lunch: normalizeMealText(tds[2].textContent || ''),
+      dinner: normalizeMealText(tds[3].textContent || ''),
+    };
+  });
+
+  return out;
+}
+
+function getWeekMonday(d) {
+  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const offset = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - offset);
+  return date;
+}
+
+function parseMealRowsFromMarkdown(html, requestedDateStr) {
+  const out = {};
+  const lines = html.split('\n').map((line) => line.trim());
+  const dayRows = lines.filter((line) => /^\|\s*(월요일|화요일|수요일|목요일|금요일|토요일|일요일)\s*\|/.test(line));
+  if (!dayRows.length) return out;
+
+  const requestedDate = requestedDateStr ? parseDate(requestedDateStr) : new Date();
+  const weekStart = getWeekMonday(requestedDate);
+  const dayIndexMap = { '일요일': 0, '월요일': 1, '화요일': 2, '수요일': 3, '목요일': 4, '금요일': 5, '토요일': 6 };
+
+  dayRows.forEach((line) => {
+    const cells = line
+      .split('|')
+      .map((cell) => cell.trim())
+      .filter(Boolean);
+    if (cells.length < 4) return;
+    const dayLabel = cells[0];
+    const dayIndex = dayIndexMap[dayLabel];
+    if (dayIndex === undefined) return;
+    const ds = toDateStr(addDays(weekStart, dayIndex));
+    out[ds] = {
+      breakfast: normalizeMealText(cells[1] || ''),
+      lunch: normalizeMealText(cells[2] || ''),
+      dinner: normalizeMealText(cells[3] || ''),
+    };
+  });
+
+  return out;
+}
+
+function parseMealRowsFromHtml(html, requestedDateStr) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  const htmlParsed = parseMealRowsFromDocument(doc);
+  if (Object.keys(htmlParsed).length) return htmlParsed;
+  return parseMealRowsFromMarkdown(html, requestedDateStr);
+}
+
+function fetchWithTimeout(url, options = {}, timeoutMs = MEAL_FETCH_TIMEOUT) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal })
+    .finally(() => clearTimeout(timeoutId));
+}
+
+async function fetchMealCandidate(url, requestedDateStr, isJsonWrapper = false) {
+  const res = await fetchWithTimeout(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const payload = isJsonWrapper ? await res.json() : await res.text();
+  const html = isJsonWrapper ? (payload.contents || '') : payload;
+  const parsed = parseMealRowsFromHtml(html, requestedDateStr);
+  if (!Object.keys(parsed).length) throw new Error('식단 행 파싱 실패');
+  return parsed;
+}
+
+function firstFulfilled(promises) {
+  return new Promise((resolve, reject) => {
+    const errors = [];
+    let remaining = promises.length;
+
+    if (!remaining) {
+      reject(new Error('식단 후보 요청이 없습니다.'));
+      return;
+    }
+
+    promises.forEach((promise, index) => {
+      Promise.resolve(promise).then(resolve).catch((error) => {
+        errors[index] = error;
+        remaining -= 1;
+        if (remaining === 0) reject(errors);
+      });
+    });
+  });
+}
+
+async function fetchMealWeekByDate(dateStr) {
+  const targetUrl = `${MEAL_SOURCE_URL}&day=${mealQueryDay(dateStr)}`;
+  const candidates = [];
+
+  if (location.origin.includes('kopo.ac.kr')) {
+    candidates.push(() => fetchMealCandidate(targetUrl, dateStr));
+  }
+  candidates.push(
+    () => fetchMealCandidate(MEAL_CORS_PROXIES[0](targetUrl), dateStr),
+    () => fetchMealCandidate(MEAL_CORS_PROXIES[1](targetUrl), dateStr),
+    () => fetchMealCandidate(MEAL_CORS_PROXIES[2](targetUrl), dateStr),
+    () => fetchMealCandidate(MEAL_CORS_PROXIES[3](targetUrl), dateStr, true)
+  );
+
+  const errors = [];
+  try {
+    return await firstFulfilled(
+      candidates.map((run) =>
+        run().catch((error) => {
+          errors.push(error?.message || String(error));
+          throw error;
+        })
+      )
+    );
+  } catch (_) {
+    console.error('모든 식단 요청 실패:', errors);
+    throw new Error('식단 정보를 불러오지 못했습니다. 원본 보기를 통해 확인해주세요.');
+  }
+}
+
+function getMealWeekKey(dateStr) {
+  return toDateStr(getWeekMonday(parseDate(dateStr)));
+}
+
+function getCurrentMeal() {
+  const now = new Date();
+  const hm = now.getHours() * 60 + now.getMinutes();
+  for (const key of ['breakfast','lunch','dinner']) {
+    const m = MEAL_TIMES[key];
+    const start = m.startH*60 + m.startM;
+    const end   = m.endH*60   + m.endM;
+    if (hm >= start && hm <= end) return key;
+  }
+  return null;
+}
+
+// ─── 식단 렌더링 ──────────────────────────────────────────────
+function renderMeal(data, state = 'ready') {
+  const el = document.getElementById('viewMeal');
+  if (activeTab !== 'day') { el.innerHTML = ''; return; }
+
+  const ds = toDateStr(selectedDate);
+  const isToday = ds === toDateStr(new Date());
+  const curMeal = isToday ? getCurrentMeal() : null;
+
+  let html = `<div class="meal-section">
+    <div class="meal-header">
+      <h2>🍽️ 식단 정보</h2>
+      <a class="meal-source-link" href="${MEAL_SOURCE_URL}" target="_blank" rel="noopener">식단 원본 보기 ↗</a>
+    </div>`;
+
+  if (state === 'loading') {
+    html += `<div class="meal-no-data"><p>식단 정보를 불러오는 중...</p></div>`;
+  } else if (state === 'error') {
+    html += `<div class="meal-no-data">
+      <p>식단 정보를 불러오지 못했습니다.</p>
+      <button class="weather-retry-btn" onclick="retryMeal('${ds}')" style="margin-bottom:10px;background:#2B6CB0">다시 시도</button><br>
+      <a class="meal-source-link" href="${MEAL_SOURCE_URL}" target="_blank" rel="noopener">식단 원본 보기 ↗</a>
+    </div>`;
+  } else if (!data) {
+    html += `<div class="meal-no-data">
+      <p>식단 정보 원본보기를 클릭하세요.</p>
+      <a class="meal-source-link" href="${MEAL_SOURCE_URL}" target="_blank" rel="noopener">식단 원본 보기 ↗</a>
+    </div>`;
+  } else {
+    const allNull = !data.breakfast && !data.lunch && !data.dinner;
+    if (allNull) {
+      html += `<div class="meal-no-data">
+        <p>식단 정보 없음 (주말·공휴일)</p>
+        <a class="meal-source-link" href="${MEAL_SOURCE_URL}" target="_blank" rel="noopener">식단 원본 보기 ↗</a>
+      </div>`;
+    } else {
+      html += `<div class="meal-grid">`;
+      for (const key of ['breakfast','lunch','dinner']) {
+        const m = MEAL_TIMES[key];
+        const items = data[key];
+        const isHighlight = curMeal === key;
+        html += `<div class="meal-card${isHighlight?' highlight':''}">
+          <span class="meal-icon">${m.icon}</span>
+          <div class="meal-name">${m.label}</div>
+          <div class="meal-time">${m.time}</div>`;
+        if (items) {
+          const list = items.split(', ');
+          html += `<div class="meal-items">${list.map(i=>`<span class="meal-item">· ${i}</span>`).join('')}</div>`;
+        } else {
+          html += `<div class="meal-items" style="color:#CBD5E0;font-style:italic">정보 없음</div>`;
+        }
+        html += `</div>`;
+      }
+      html += `</div>`;
+    }
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+async function loadMeal(dateStr) {
+  if (activeTab !== 'day') return;
+
+  if (mealCache[dateStr]) {
+    renderMeal(mealCache[dateStr], 'ready');
+    return;
+  }
+
+  const weekKey = getMealWeekKey(dateStr);
+
+  if (mealWeekRequestCache[weekKey]) {
+    renderMeal(null, 'loading');
+    await mealWeekRequestCache[weekKey];
+    return;
+  }
+
+  renderMeal(null, 'loading');
+
+  mealWeekRequestCache[weekKey] = (async () => {
+    try {
+      const weekMeals = await fetchMealWeekByDate(dateStr);
+      Object.entries(weekMeals).forEach(([ds, meal]) => {
+        mealCache[ds] = meal;
+      });
+      if (!mealCache[dateStr]) mealCache[dateStr] = { breakfast: null, lunch: null, dinner: null };
+      if (toDateStr(selectedDate) === dateStr) {
+        renderMeal(mealCache[dateStr], 'ready');
+      }
+    } catch (e) {
+      if (toDateStr(selectedDate) === dateStr) {
+        renderMeal(null, 'error');
+      }
+    } finally {
+      delete mealWeekRequestCache[weekKey];
+    }
+  })();
+
+  await mealWeekRequestCache[weekKey];
+}
+
+function retryMeal(dateStr) {
+  const weekKey = getMealWeekKey(dateStr);
+  Object.keys(mealCache).forEach((key) => {
+    if (getMealWeekKey(key) === weekKey) delete mealCache[key];
+  });
+  delete mealWeekRequestCache[weekKey];
+  loadMeal(dateStr);
+}
+
+
+function toDateStr(d) {
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function parseDate(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function getWeekSunday(d) {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() - r.getDay());
+  return r;
+}
+function addDays(d, n) {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() + n);
+  return r;
+}
+function isInSemester(d) {
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return t >= SEMESTER_START && t <= SEMESTER_END;
+}
+function getCurrentPeriod() {
+  const now = new Date();
+  const hm = now.getHours()*60 + now.getMinutes();
+  for (let i = 0; i < PERIOD_TIMES.length; i++) {
+    const [sh,sm] = PERIOD_TIMES[i].start.split(':').map(Number);
+    const [eh,em] = PERIOD_TIMES[i].end.split(':').map(Number);
+    if (hm >= sh*60+sm && hm <= eh*60+em) return i+1;
+  }
+  return -1;
+}
+function buildPeriodMap(blocks) {
+  const map = {};
+  for (const b of (blocks||[])) {
+    for (let p = b.p[0]; p <= b.p[1]; p++) map[p] = b;
+  }
+  return map;
+}
+function getWeekNum(d) {
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.floor((t - SEMESTER_START) / (7*24*3600*1000)) + 1;
+}
+
+// ─── 상태 ─────────────────────────────────────────────────────
+let selectedDate = new Date();
+let activeTab = 'day';
+
+// ─── 날씨 모듈 ────────────────────────────────────────────────
+const WEATHER_LAT = 36.97;
+const WEATHER_LON = 127.93;
+
+// 날씨 캐시: key = 'YYYY-MM-DD', value = { daily, hourly } or 'error'
+const weatherCache = {};
+
+// weathercode → { emoji, desc, cssClass }
+function weatherInfo(code) {
+  if (code === 0) return { emoji:'☀️', desc:'맑음', cls:'clear' };
+  if (code <= 3)  return { emoji: code===1?'🌤️':code===2?'⛅':'☁️', desc: code===1?'구름 조금':code===2?'구름 많음':'흐림', cls:'cloudy' };
+  if (code <= 48) return { emoji:'🌫️', desc:'안개', cls:'foggy' };
+  if (code <= 55) return { emoji:'🌦️', desc:'이슬비', cls:'drizzle' };
+  if (code <= 65) return { emoji:'🌧️', desc:'비', cls:'rainy' };
+  if (code <= 75) return { emoji:'🌨️', desc:'눈', cls:'snowy' };
+  if (code <= 82) return { emoji:'🌧️', desc:'소나기', cls:'rainy' };
+  return { emoji:'⛈️', desc:'뇌우', cls:'stormy' };
+}
+
+// 시간대별 대표 시간 (아침 9시, 낮 13시, 저녁 18시)
+const HOUR_SLOTS = [
+  { label: '아침', hour: 9 },
+  { label: '낮',   hour: 13 },
+  { label: '저녁', hour: 18 },
+];
+
+async function fetchWeather(dateStr) {
+  const today = toDateStr(new Date());
+  const isPast = dateStr < today;
+
+  let url;
+  if (isPast) {
+    url = `https://archive-api.open-meteo.com/v1/archive?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode` +
+      `&hourly=temperature_2m,weathercode,precipitation_probability` +
+      `&timezone=Asia%2FSeoul&start_date=${dateStr}&end_date=${dateStr}`;
+  } else {
+    url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode` +
+      `&hourly=temperature_2m,weathercode,precipitation_probability` +
+      `&timezone=Asia%2FSeoul&start_date=${dateStr}&end_date=${dateStr}`;
+  }
+
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+
+  // daily 값 추출
+  const daily = {
+    tmax: Math.round(json.daily.temperature_2m_max[0]),
+    tmin: Math.round(json.daily.temperature_2m_min[0]),
+    precip: json.daily.precipitation_sum[0],
+    code: json.daily.weathercode[0],
+  };
+
+  // hourly에서 아침/낮/저녁 추출
+  const hours = json.hourly.time; // ["YYYY-MM-DDTHH:00", ...]
+  const temps = json.hourly.temperature_2m;
+  const codes = json.hourly.weathercode;
+  const probs = json.hourly.precipitation_probability || [];
+
+  const hourly = HOUR_SLOTS.map(slot => {
+    const target = `${dateStr}T${String(slot.hour).padStart(2,'0')}:00`;
+    const idx = hours.indexOf(target);
+    if (idx === -1) return { label: slot.label, temp: null, code: 0, prob: 0 };
+    return {
+      label: slot.label,
+      temp: Math.round(temps[idx]),
+      code: codes[idx],
+      prob: probs[idx] ?? 0,
+    };
+  });
+
+  return { daily, hourly };
+}
+
+function renderWeatherLoading() {
+  const el = document.getElementById('viewWeather');
+  if (activeTab !== 'day') { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="weather-section">
+    <div class="weather-loading">
+      <p><span class="weather-spinner"></span>날씨 불러오는 중...</p>
+    </div>
+  </div>`;
+}
+
+function renderWeatherError(dateStr) {
+  const el = document.getElementById('viewWeather');
+  if (activeTab !== 'day') { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="weather-section">
+    <div class="weather-error">
+      <p>날씨 정보를 불러올 수 없습니다.</p>
+      <button class="weather-retry-btn" onclick="retryWeather('${dateStr}')">다시 시도</button>
+    </div>
+  </div>`;
+}
+
+function renderWeatherData(data) {
+  const el = document.getElementById('viewWeather');
+  if (activeTab !== 'day') { el.innerHTML = ''; return; }
+
+  const { daily, hourly } = data;
+  const info = weatherInfo(daily.code);
+  const precipStr = (daily.precip > 0) ? `강수량 ${daily.precip.toFixed(1)}mm` : '';
+  const avgTemp = Math.round((daily.tmax + daily.tmin) / 2);
+
+  let hourlyHtml = hourly.map(h => {
+    const hi = weatherInfo(h.code);
+    const tempStr = h.temp !== null ? `${h.temp}°` : '-';
+    const probStr = h.prob > 0 ? `${h.prob}%` : '';
+    return `<div class="weather-hour">
+      <div class="weather-hour-label">${h.label}</div>
+      <div class="weather-hour-emoji">${hi.emoji}</div>
+      <div class="weather-hour-temp">${tempStr}</div>
+      <div class="weather-hour-precip">${probStr}</div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `<div class="weather-section">
+    <div class="weather-card ${info.cls}">
+      <div class="weather-location">📍 충주시 목행동</div>
+      <div class="weather-main">
+        <div class="weather-emoji">${info.emoji}</div>
+        <div class="weather-info">
+          <div class="weather-temp">${avgTemp}°</div>
+          <div class="weather-desc">${info.desc}</div>
+          <div class="weather-temp-range">최고 ${daily.tmax}° / 최저 ${daily.tmin}°</div>
+          ${precipStr ? `<div class="weather-precip">💧 ${precipStr}</div>` : ''}
+        </div>
+      </div>
+      <hr class="weather-divider">
+      <div class="weather-hourly">${hourlyHtml}</div>
+    </div>
+  </div>`;
+}
+
+async function loadWeather(dateStr) {
+  if (activeTab !== 'day') return;
+
+  // 캐시 확인
+  if (weatherCache[dateStr]) {
+    if (weatherCache[dateStr] === 'error') {
+      renderWeatherError(dateStr);
+    } else {
+      renderWeatherData(weatherCache[dateStr]);
+    }
+    return;
+  }
+
+  renderWeatherLoading();
+
+  try {
+    const data = await fetchWeather(dateStr);
+    weatherCache[dateStr] = data;
+    // 날짜가 바뀌지 않았을 때만 렌더링
+    if (toDateStr(selectedDate) === dateStr) {
+      renderWeatherData(data);
+    }
+  } catch (e) {
+    weatherCache[dateStr] = 'error';
+    if (toDateStr(selectedDate) === dateStr) {
+      renderWeatherError(dateStr);
+    }
+  }
+}
+
+function retryWeather(dateStr) {
+  delete weatherCache[dateStr];
+  loadWeather(dateStr);
+}
+
+// 주간 뷰용: 캐시된 날씨 정보로 작은 아이콘+기온 반환
+function getWeekWeatherHtml(dateStr) {
+  const cached = weatherCache[dateStr];
+  if (!cached || cached === 'error') return '';
+  const info = weatherInfo(cached.daily.code);
+  return `<div class="week-weather">
+    <span class="week-weather-emoji">${info.emoji}</span>
+    <span class="week-weather-temp">${cached.daily.tmax}°/${cached.daily.tmin}°</span>
+  </div>`;
+}
+
+// ─── 상태 초기화 ──────────────────────────────────────────────
+function init() {
+  buildLegend();
+  const dp = document.getElementById('datePicker');
+  dp.value = toDateStr(selectedDate);
+  dp.addEventListener('change', () => {
+    if (!dp.value) return;
+    selectedDate = parseDate(dp.value);
+    render();
+  });
+  render();
+}
+
+function goToday() {
+  selectedDate = new Date();
+  document.getElementById('datePicker').value = toDateStr(selectedDate);
+  render();
+}
+
+function changeWeek(delta) {
+  selectedDate = addDays(selectedDate, delta*7);
+  document.getElementById('datePicker').value = toDateStr(selectedDate);
+  render();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tabDay').classList.toggle('active', tab==='day');
+  document.getElementById('tabWeek').classList.toggle('active', tab==='week');
+  document.getElementById('viewDay').style.display    = tab==='day'  ? '' : 'none';
+  document.getElementById('viewMeal').style.display   = tab==='day'  ? '' : 'none';
+  document.getElementById('viewWeather').style.display= tab==='day'  ? '' : 'none';
+  document.getElementById('viewWeek').style.display   = tab==='week' ? '' : 'none';
+  if (tab === 'day') {
+    loadMeal(toDateStr(selectedDate));
+    loadWeather(toDateStr(selectedDate));
+  }
+}
+
+function render() {
+  updateWeekNav();
+  renderDay();
+  renderWeek();
+  if (activeTab === 'day') {
+    loadMeal(toDateStr(selectedDate));
+  }
+  // 날씨 로드 (일간 뷰일 때)
+  if (activeTab === 'day') {
+    loadWeather(toDateStr(selectedDate));
+  }
+}
+
+function updateWeekNav() {
+  const sun = getWeekSunday(selectedDate);
+  const sat = addDays(sun, 6);
+  const wn = getWeekNum(selectedDate);
+  document.getElementById('weekNumLabel').textContent = (wn>=1&&wn<=20) ? wn+'주차' : '학기 외';
+  document.getElementById('weekRangeLabel').textContent = toDateStr(sun)+' ~ '+toDateStr(sat);
+}
+
+// ─── 일간 뷰 ──────────────────────────────────────────────────
+function renderDay() {
+  const el = document.getElementById('viewDay');
+  const ds = toDateStr(selectedDate);
+  const dow = selectedDate.getDay();
+  const isToday = ds === toDateStr(new Date());
+
+  const dayTxtColor = dow===0 ? '#C53030' : dow===6 ? '#2C5282' : '#2B6CB0';
+  const dayBgColor  = dow===0 ? '#FFF5F5' : dow===6 ? '#EBF4FF' : '#EBF8FF';
+
+  let html = `<div class="day-view-header">
+    <h2>${selectedDate.getFullYear()}년 ${selectedDate.getMonth()+1}월 ${selectedDate.getDate()}일
+      <span class="day-badge" style="background:${dayBgColor};color:${dayTxtColor}">${DAY_KO[dow]}요일${isToday?' · 오늘':''}</span>
+    </h2>
+  </div><div class="day-view-body">`;
+
+  if (!isInSemester(selectedDate)) {
+    html += `<div class="no-class-day"><div class="icon">📅</div><p>학기 기간이 아닙니다<br><small style="color:#CBD5E0">(2026-03-01 ~ 2026-07-18)</small></p></div>`;
+  } else {
+    const blocks = SCHEDULE[ds] || [];
+    if (!blocks.length) {
+      html += `<div class="no-class-day"><div class="icon">☀️</div><p>수업이 없는 날입니다</p></div>`;
+    } else {
+      const pm = buildPeriodMap(blocks);
+      const curP = isToday ? getCurrentPeriod() : -1;
+      for (let p = 1; p <= 8; p++) {
+        const isCur = p === curP;
+        html += `<div class="period-row${isCur?' current-period':''}">
+          <div class="period-num${isCur?' current-num':''}">
+            <div class="num">${p}</div>
+            <div class="time">${PERIOD_TIMES[p-1].start}<br>${PERIOD_TIMES[p-1].end}</div>
+          </div><div class="period-info">`;
+        const blk = pm[p];
+        if (blk) {
+          const color = COLORS[blk.s] || '#718096';
+          if (blk.p[0] === p) {
+            const room = blk.r || DEFAULT_ROOM;
+            const span = blk.p[1] - blk.p[0] + 1;
+            html += `<span class="subject-tag" style="background:${color}">${blk.s}</span>
+              <div class="period-detail">
+                <span class="professor">${blk.t} 교수</span>
+                <span> · ${room}</span>`;
+            if (span > 1) html += `<span style="color:#A0AEC0"> (${blk.p[0]}~${blk.p[1]}교시)</span>`;
+            html += `</div>`;
+          } else {
+            html += `<span style="color:#CBD5E0;font-size:12px">↑ 계속 (${blk.s})</span>`;
+          }
+        } else {
+          html += `<span class="empty-period">수업 없음</span>`;
+        }
+        html += `</div></div>`;
+      }
+    }
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// ─── 주간 뷰 ──────────────────────────────────────────────────
+const SHORT = {
+  '전자회로실습':'전자회로','드론제작정비실습':'드론정비',
+  '드론운용실습':'드론운용','드론콘텐츠실습':'드론콘텐츠',
+  '3D프린팅실습':'3D프린팅','건강과능력개발':'건강능력',
+  '직업과사회':'직업사회','전기산업안전':'전기안전',
+  '드론공간정보':'공간정보','참人폴리텍생활과비전':'폴리텍비전',
+  '드론공학':'드론공학','전기전자이론':'전기전자',
+};
+
+function renderWeek() {
+  const el = document.getElementById('viewWeek');
+  const sun = getWeekSunday(selectedDate);
+  const todayStr = toDateStr(new Date());
+  const curP = getCurrentPeriod();
+
+  let html = `<div class="week-view"><table class="week-table"><thead><tr>
+    <th style="background:#1A365D;font-size:10px">교시</th>`;
+
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(sun, i);
+    days.push(d);
+    const isToday = toDateStr(d) === todayStr;
+    const inSem = isInSemester(d);
+    let cls = (i===0?'sun':i===6?'sat':'');
+    if (isToday) cls += (cls?' ':'')+'today-col';
+    const ds = toDateStr(d);
+    const wHtml = getWeekWeatherHtml(ds);
+    html += `<th class="${cls}"${!inSem?' style="opacity:0.45"':''}>
+      <span class="day-name">${DAY_KO[i]}</span>
+      <span class="day-date">${d.getMonth()+1}/${d.getDate()}</span>
+      ${wHtml}
+    </th>`;
+  }
+  html += `</tr></thead><tbody>`;
+
+  const weekMaps = days.map(d => buildPeriodMap(SCHEDULE[toDateStr(d)]));
+
+  for (let p = 1; p <= 8; p++) {
+    const isCur = p === curP;
+    html += `<tr class="${isCur?'current-row':''}"><td>${p}</td>`;
+    for (let i = 0; i < 7; i++) {
+      if (!isInSemester(days[i])) { html += `<td style="background:#F7FAFC"></td>`; continue; }
+      const blk = weekMaps[i][p];
+      if (!blk) { html += `<td></td>`; continue; }
+      const color = COLORS[blk.s] || '#718096';
+      if (blk.p[0] === p) {
+        html += `<td><span class="cell-subject" style="background:${color}">${SHORT[blk.s]||blk.s}</span>
+          <span class="cell-prof">${blk.t}</span></td>`;
+      } else {
+        html += `<td><span class="cell-cont" style="background:${color};color:white">▮</span></td>`;
+      }
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table></div>`;
+  el.innerHTML = html;
+}
+
+// ─── 범례 ─────────────────────────────────────────────────────
+function buildLegend() {
+  document.getElementById('legendGrid').innerHTML =
+    Object.entries(COLORS).map(([n,c]) =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${c}"></div><span>${n}</span></div>`
+    ).join('');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
